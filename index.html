@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cocoa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-weight: 600;
+      font-size: 2.5rem;
+      color: #000000;
+    }
+
+    .cookie-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      margin-bottom: 15px;
+      background: #ffffff;
+      border: 2px solid #f0f0f0;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .cookie-item:hover {
+      border-color: #ffb3ba;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 179, 186, 0.2);
+    }
+
+    .cookie-name {
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: #000000;
+    }
+
+    .cookie-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .cookie-price {
+      font-weight: 600;
+      color: #ff69b4;
+      font-size: 1.1rem;
+    }
+
+    .cookie-stock {
+      font-size: 0.9rem;
+      color: #666666;
+      margin-right: 10px;
+    }
+
+    .add-button {
+      background: #ffb3ba;
+      border: none;
+      color: #000000;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+    }
+
+    .add-button:hover:not(:disabled) {
+      background: #ff69b4;
+      transform: scale(1.05);
+    }
+
+    .add-button:disabled {
+      background: #e0e0e0;
+      color: #999999;
+      cursor: not-allowed;
+    }
+
+    .total-section {
+      margin-top: 40px;
+      padding: 30px;
+      background: #f8f8f8;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .total-label {
+      font-size: 1.2rem;
+      color: #666666;
+      margin-bottom: 10px;
+    }
+
+    .total-amount {
+      font-size: 3rem;
+      font-weight: 700;
+      color: #ff69b4;
+    }
+
+    .sold-out {
+      color: #ff4444;
+      font-size: 0.9rem;
+      margin-left: 10px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+      }
+
+      .cookie-item {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 15px;
+      }
+
+      .cookie-controls {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 10px;
+      }
+
+      .cookie-name {
+        font-size: 1rem;
+      }
+
+      .cookie-price {
+        font-size: 1rem;
+      }
+
+      .add-button {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+      }
+
+      .total-amount {
+        font-size: 2.2rem;
+      }
+
+      .total-section {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Cocoa Dessert Studio</h1>
+    <div id="cookie-list"></div>
+    <div class="total-section">
+      <div class="total-label">Total</div>
+      <div class="total-amount" id="total-earned">0.00 Bs.</div>
+    </div>
+  </div>
+
+  <script type="module">
+    const cookies = [
+      { name: "Chocolate Chip", price: 5.00, stock: 30 },
+      { name: "Brownie", price: 6.00, stock: 40 },
+      { name: "Berries", price: 6.00, stock: 10 },
+      { name: "Marshmallow", price: 6.00, stock: 10 },
+      { name: "Pecanas", price: 7.00, stock: 10 }
+    ];
+
+    let totalEarned = 0;
+
+    function renderCookies() {
+      const cookieList = document.getElementById('cookie-list');
+      cookieList.innerHTML = '';
+
+      cookies.forEach((cookie, index) => {
+        const cookieItem = document.createElement('div');
+        cookieItem.className = 'cookie-item';
+        
+        const stockText = cookie.stock === 0 ? '<span class="sold-out">Sold Out</span>' : `${cookie.stock} left`;
+        
+        cookieItem.innerHTML = `
+          <div class="cookie-name">${cookie.name}</div>
+          <div class="cookie-controls">
+            <div class="cookie-stock">${stockText}</div>
+            <div class="cookie-price">${cookie.price.toFixed(2)} Bs.</div>
+            <button class="add-button" onclick="sellCookie(${index})" ${cookie.stock === 0 ? 'disabled' : ''}>
+              +1
+            </button>
+          </div>
+        `;
+        
+        cookieList.appendChild(cookieItem);
+      });
+    }
+
+    function sellCookie(index) {
+      if (cookies[index].stock > 0) {
+        cookies[index].stock--;
+        totalEarned += cookies[index].price;
+        updateTotal();
+        renderCookies();
+      }
+    }
+
+    function updateTotal() {
+      document.getElementById('total-earned').textContent = `${totalEarned.toFixed(2)} Bs.`;
+    }
+
+    window.sellCookie = sellCookie;
+    renderCookies();
+  </script>
+</body>
+</html>
